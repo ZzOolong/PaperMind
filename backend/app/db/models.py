@@ -44,6 +44,8 @@ class Paper(TimestampMixin, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     title: Mapped[str] = mapped_column(String(512))
+    authors: Mapped[str | None] = mapped_column(String(2048))
+    abstract: Mapped[str | None] = mapped_column(Text)
     doi: Mapped[str | None] = mapped_column(String(255))
     publication_year: Mapped[int | None]
     user: Mapped[User] = relationship(back_populates="papers")
@@ -69,6 +71,9 @@ class Document(Base):
     storage_key: Mapped[str] = mapped_column(String(255), unique=True)
     sha256: Mapped[str] = mapped_column(String(64))
     parse_status: Mapped[str] = mapped_column(String(32), server_default="pending")
+    parse_error: Mapped[str | None] = mapped_column(String(64))
+    page_count: Mapped[int | None]
+    last_page: Mapped[int] = mapped_column(server_default="1")
     paper: Mapped[Paper] = relationship(back_populates="documents")
     chunks: Mapped[list["Chunk"]] = relationship(
         back_populates="document", cascade="all, delete-orphan", passive_deletes=True

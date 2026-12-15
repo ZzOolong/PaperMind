@@ -6,6 +6,18 @@ const messages = new Map([
   ['email_in_use', '该邮箱已注册，请直接登录。'],
   ['auth_not_configured', '后端尚未配置身份验证，请联系管理员。'],
   ['paper_not_found', '找不到这篇文献。'],
+  ['pdf_not_found', '找不到这篇文献的 PDF。'],
+  ['invalid_pdf', '文件无效，请选择可打开的 PDF。'],
+  ['pdf_too_large', 'PDF 超过上传大小限制。'],
+  ['http_413', 'PDF 超过上传大小限制。'],
+  ['encrypted_pdf', '暂不支持有密码保护的 PDF。'],
+  ['pdf_page_limit', 'PDF 页数超出处理上限。'],
+  ['duplicate_pdf', '此 PDF 已在你的文献库中。'],
+  ['folder_not_found', '文件夹不存在。'],
+  ['tag_not_found', '标签不存在。'],
+  ['library_duplicate', '文献 DOI 或分类名称重复。'],
+  ['library_conflict', '文献库已变化，请刷新后重试。'],
+  ['invalid_page', '页码超出 PDF 范围。'],
 ])
 
 export class ApiError extends Error {
@@ -24,6 +36,8 @@ function normalizeError(error: unknown): ApiError {
     if (translated) return new ApiError(translated, status)
   }
   if (status === 422) return new ApiError('请检查表单格式后重试。', status)
+  if (status === 404) return new ApiError('请求的资源不存在。', status)
+  if (status === 413) return new ApiError('PDF 超过上传大小限制。', status)
   if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
     return new ApiError('请求超时，请稍后重试。')
   }

@@ -1,6 +1,6 @@
 # PaperMind
 
-AI 驱动的智能学术文献管理与分析平台。当前版本包含账户认证、数据库迁移和受用户权限保护的文献详情接口。前端提供真实登录注册、研究工作台、六个模块页面以及连接状态检查。
+AI 驱动的智能学术文献管理与分析平台。0.3.0 提供账户认证、私有文献库、PDF 导入与逐页解析、题录编辑、文件夹和标签，以及保存阅读进度的在线阅读器。
 
 | 目录 | 内容 |
 | --- | --- |
@@ -10,7 +10,7 @@ AI 驱动的智能学术文献管理与分析平台。当前版本包含账户�
 
 ## 本地启动
 
-建议使用 Python 3.12 和 Node.js 22.12+（22.x LTS）。在项目根目录用两个终端分别执行。Windows PowerShell 可在以下命令中使用 `npm.cmd` 替代 `npm`，无需改执行策略。
+建议使用 Python 3.12 和 Node.js 22.13 或更新版本。在项目根目录用两个终端分别执行。Windows PowerShell 可在以下命令中使用 `npm.cmd` 替代 `npm`，无需改执行策略。
 
 **后端**
 
@@ -22,7 +22,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Ubuntu/macOS 用 `.venv/bin/python` 替换 `.\.venv\Scripts\python.exe`。初始迁移建立用户、文献、文件、分块和索引任务表。健康检查无需数据库连接。后续开发文献处理时用 `pip install -e ".[dev,literature]"` 安装 ChromaDB 和 PyMuPDF。
+Ubuntu/macOS 用 `.venv/bin/python` 替换 `.\.venv\Scripts\python.exe`。已有项目更新后同样执行依赖安装和 `alembic upgrade head`，升级到修订 `0002`。PyMuPDF 随后端依赖安装。ChromaDB 保留为后续语义检索的可选依赖。
 
 **前端**
 
@@ -42,6 +42,8 @@ Vite 从同源 `/api` 代理到后端。若后端端口变动，请在启动 Vit
 ## 配置与测试
 
 登录和 Bearer 认证需要 JWT 签名密钥。将根目录 `.env.example` 复制为 `.env`，用 `python -c "import secrets; print(secrets.token_urlsafe(48))"` 生成随机值，再填入 `PAPERMIND_JWT_SECRET`。跨源访问可用 `PAPERMIND_CORS_ORIGINS` 配置；默认允许本地 Vite 地址。真实密钥只由后端读取，禁止提交。账户调用方法见 [API 接口文档](docs/api.md)。
+
+PDF 默认上限为 25 MiB、500 页，可通过 `PAPERMIND_PDF_MAX_BYTES` 与 `PAPERMIND_PDF_MAX_PAGES` 调整。部署有反向代理时，应同步配置请求体上限和上传超时。扫描件可以阅读，当前没有 OCR。
 
 在 backend 目录用虚拟环境里的 Python 执行 `python -m pytest`、`python -m ruff check .`。在 frontend 目录执行 `npm test`、`npm run build`，检查路由、请求处理和生产构建。
 

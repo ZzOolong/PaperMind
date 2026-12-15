@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     jwt_secret: SecretStr | None = Field(default=None, min_length=32)
     jwt_access_minutes: int = Field(default=30, ge=1, le=120)
+    pdf_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1, le=100 * 1024 * 1024)
+    pdf_max_pages: int = Field(default=500, ge=1, le=2000)
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     llm_base_url: HttpUrl | None = None
     llm_model: str | None = None

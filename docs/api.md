@@ -1,6 +1,6 @@
 # PaperMind API 接口文档
 
-版本 0.2.0 · 后端第一阶段
+版本 0.3.0 · 文献管理与 PDF 阅读
 
 开发地址为 `http://127.0.0.1:8000`。API 前缀为 `/api/v1`。交互式文档位于 `/docs`，接口规范位于 `/openapi.json`。
 
@@ -12,7 +12,18 @@
 | `POST /api/v1/auth/register` | 无 | 201，用户的 `id` 和 `email` |
 | `POST /api/v1/auth/login` | 无 | 200，`access_token` 和 `token_type` |
 | `GET /api/v1/auth/me` | Bearer | 200，当前用户的 `id` 和 `email` |
-| `GET /api/v1/papers/{paper_id}` | Bearer | 200，文献的 `id`、`title`、`doi` 和 `publication_year` |
+| `GET /api/v1/papers` | Bearer | 200，分页文献列表 |
+| `POST /api/v1/papers` | Bearer | 201，新建题录 |
+| `POST /api/v1/papers/upload` | Bearer | 201，导入 PDF 后的题录与解析状态 |
+| `GET /api/v1/papers/{paper_id}` | Bearer | 200，文献详情、分类和 PDF 状态 |
+| `PATCH /api/v1/papers/{paper_id}` | Bearer | 200，更新后的文献详情 |
+| `DELETE /api/v1/papers/{paper_id}` | Bearer | 204，删除文件与题录 |
+| `GET /api/v1/papers/{paper_id}/pdf` | Bearer | 200，PDF 数据，支持 Range 分段请求 |
+| `PUT /api/v1/papers/{paper_id}/progress` | Bearer | 200，文件与更新后的页码 |
+| `GET /api/v1/folders`、`GET /api/v1/tags` | Bearer | 200，分类选项 |
+| `POST /api/v1/folders`、`POST /api/v1/tags` | Bearer | 201，分类项 |
+| `PATCH /api/v1/folders/{item_id}`、`PATCH /api/v1/tags/{item_id}` | Bearer | 200，更新后的分类项 |
+| `DELETE /api/v1/folders/{item_id}`、`DELETE /api/v1/tags/{item_id}` | Bearer | 204，分类项和相关关联被删除 |
 
 健康接口检查进程存活，无需打开 SQLite 连接。Vite 代理使用相同路径。
 
@@ -34,7 +45,19 @@
 
 ## 文献详情与访问边界
 
-`paper_id` 为正整数。后端同时使用文献 ID 和已认证用户 ID 查询题录。无记录或记录归属其他用户时，均返回 404 和 `paper_not_found`。当前版本提供题录只读详情，用于验证所有权边界。文件、分块和索引任务保留数据库模型，相关端点随业务实现。
+`paper_id` 为正整数。后端同时使用文献 ID 和已认证用户 ID 查询题录。无记录或记录归属其他用户时，均返回 404 和 `paper_not_found`。
+
+列表查询参数为 `q`、`folder_id`、`tag_id`、`page` 和 `page_size`。搜索匹配标题、作者、摘要和 DOI。默认每页 20 条，单页最多 50 条，按创建时间及 ID 倒序返回 `items`、`total`、`page` 和 `page_size`。
+
+新建题录需要 `title`。`authors`、`abstract`、`doi`、`publication_year`、`folder_id` 可空，`tag_ids` 可传数组。更新只修改提交的字段。传入 `folder_id: null` 或 `tag_ids: []` 清除相应分类。分类新建和改名接收 `{"name":"分类名称"}`，单层文件夹删除后关联题录保留。
+
+### PDF 上传与阅读
+
+上传使用 `multipart/form-data`，文件字段名为 `file`，每次导入一份 PDF 并生成一条题录。默认限制为 25 MiB、500 页。服务器按 PDF 内容校验并在当前账户内按 SHA-256 去重。响应的 `document` 含 `id`、`page_count`、`last_page`、`parse_status`、`parse_error`。物理页码从 1 开始。
+
+上传请求完成解析后返回结果。新导入的状态为 `ready`、`no_text` 或 `failed`。`no_text` 表示未提取到文本，`failed` 的错误码为 `text_limit` 或 `text_extraction_failed`。这两种状态下，已通过格式校验的原始 PDF 仍可阅读。已有记录可能显示 `pending`。
+
+PDF 读取返回 `application/pdf` 并设置 `Cache-Control: private, no-store`。阅读进度接收 `{"page":3}`。页码必须在 PDF 页数范围内。进度保存在文献详情中的 `document.last_page`。
 
 ## 响应与错误
 
@@ -49,6 +72,11 @@
 | 401 | `invalid_credentials` | 登录凭据错误、令牌缺失或无效、令牌中的账户已不存在。响应带 `WWW-Authenticate: Bearer`。 |
 | 404 | `paper_not_found` | 文献不存在或不属于当前用户。 |
 | 409 | `email_in_use` | 该邮箱已注册。 |
+| 409 | `duplicate_pdf`、`library_duplicate`、`library_conflict` | PDF、DOI 或分类重复，或写入时分类已变化。 |
+| 413 | `pdf_too_large`、`http_413` | 文件或上传请求体超过限制。 |
+| 415 | `invalid_pdf` | 文件内容无效或无法作为 PDF 打开。 |
+| 422 | `encrypted_pdf`、`pdf_page_limit`、`invalid_page` | PDF 有密码、超过页数上限或阅读页码无效。 |
+| 404 | `pdf_not_found`、`folder_not_found`、`tag_not_found` | 文件或分类不存在，或资源归属其他账户。 |
 | 422 | 参数校验详情数组 | JSON 或字段校验失败，保留 `loc`、`msg` 和 `type`，省略输入值和上下文。 |
 | 500 | `internal_error` | 服务端处理失败。 |
 | 503 | `auth_not_configured` | 签发或验证令牌时，服务缺少 JWT 签名密钥。 |

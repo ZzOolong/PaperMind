@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     embedding_api_key: SecretStr | None = None
     ai_timeout_seconds: float = Field(default=30, ge=1, le=120)
     ai_retries: int = Field(default=1, ge=0, le=2)
+    rag_min_similarity: float = Field(default=0.25, ge=0, le=1)
     ai_proxy_url: HttpUrl | None = None
 
     @property

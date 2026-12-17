@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "papermind-backend"
-version = "0.4.0"
+version = "0.5.0"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "fastapi>=0.115,<1",
@@ -19,6 +19,7 @@ dependencies = [
   "PyJWT>=2.10,<3",
   "PyMuPDF>=1.25,<2",
   "python-multipart>=0.0.22,<1",
+  "chromadb>=1,<2",
 ]
 
 [project.optional-dependencies]

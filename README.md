@@ -22,7 +22,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Ubuntu/macOS 用 `.venv/bin/python` 替换 `.\.venv\Scripts\python.exe`。已有项目更新后同样执行依赖安装和 `alembic upgrade head`，升级到修订 `0002`。PyMuPDF 随后端依赖安装。ChromaDB 保留为后续语义检索的可选依赖。
+Ubuntu/macOS 用 `.venv/bin/python` 替换 `.\.venv\Scripts\python.exe`。已有项目更新后同样执行依赖安装和 `alembic upgrade head`。PyMuPDF 和 ChromaDB 随后端依赖安装。
 
 **前端**
 
@@ -40,6 +40,10 @@ npm run dev
 Vite 从同源 `/api` 代理到后端。若后端端口变动，请在启动 Vite 的终端设置 `PAPERMIND_API_PROXY`。生产静态托管需要配置同源 API 反向代理。
 
 ## 配置与测试
+
+### 论文问答
+
+更新后端依赖并执行 `alembic upgrade head`，升级到 `0004`。在「研究助手」选择已解析的论文并创建会话，第一次提问会为该会话涉及的论文建立本地 ChromaDB 索引。LLM 与 Embedding 均设为 `mock` 时，可离线演示关键词检索和原文摘录。使用外部模型时分别配置两个 Provider，外部 Embedding 会接收论文文本切片，外部 LLM 会接收问题和匹配的原文片段。
 
 ### AI 论文分析
 

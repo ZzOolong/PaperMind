@@ -18,6 +18,21 @@
 
 结果包含 `background`、`research_question`、`core_method`、`network_architecture`、`innovations`、`experimental_design`、`experimental_results`、`limitations`。每项为 `"未提及"` 或由 `{"page":2,"quote":"原文引文"}` 组成的数组。页码从 1 开始。
 
+## 论文问答
+
+以下路径均位于 `/api/v1`，要求 Bearer 认证。
+
+| 方法与路径 | 用途 |
+| --- | --- |
+| `POST /chat/sessions` | 传入 `paper_ids` 数组，固定该会话的 1 至 10 篇论文范围 |
+| `GET /chat/sessions` | 返回会话列表，可通过 `before_id` 查看更早记录 |
+| `GET /chat/sessions/{id}` | 返回会话和最近 50 轮，可通过 `before_turn` 查看更早消息 |
+| `POST /chat/sessions/{id}/turns` | 传入 `question`，返回答案、是否有足够证据及原文引用 |
+| `PUT /papers/{id}/vector-index` | 从 SQLite 原文重新建立索引 |
+| `DELETE /papers/{id}/vector-index` | 移除该文献向量索引，后续提问可重新建立 |
+
+每轮引用含 `source_id`、论文标题、`paper_id`、`document_id`、`chunk_id`、`page_number`、引文和原文位置。位置为 SQLite 中页文本的零起点字符偏移，`end` 为不含的结束位置。引用编号只在当前问答轮有效。越权资源返回 404，会话中的文献移除后继续提问返回 409，索引或外部 API 不可用时返回 502 或 503。
+
 ## 接口一览
 
 | 方法与路径 | 认证 | 成功响应 |

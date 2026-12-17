@@ -29,6 +29,7 @@ from app.library.service import (
     unlink_pdf,
     update_classification,
 )
+from app.rag.index import discard_paper_index
 
 router = APIRouter(prefix="/papers", tags=["papers"])
 PaperId = Annotated[ResourceId, Path()]
@@ -107,6 +108,7 @@ def delete_paper(
     session.delete(paper)
     commit_library(session)
     for key in keys:
+        discard_paper_index(settings, user.id, key)
         try:
             unlink_pdf(pdf_path(settings.data_dir, key))
         except AppError:

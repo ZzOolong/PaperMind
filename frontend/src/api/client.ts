@@ -21,6 +21,18 @@ const messages = new Map([
   ['ai_no_text', '这份 PDF 没有可用于分析的提取文本。'],
   ['ai_not_configured', '请配置后端 LLM 供应商，或启用 Mock 模式。'],
   ['ai_already_running', '这篇论文已有分析任务正在运行。'],
+  ['rag_no_text', '所选 PDF 缺少可检索的原文文本。'],
+  ['rag_paper_not_found', '所选论文或 PDF 已不可用。'],
+  ['rag_session_not_found', '找不到此聊天会话。'],
+  ['rag_scope_changed', '会话中的论文已移除，请新建会话。'],
+  ['rag_index_unavailable', '向量索引暂不可用，请稍后重试。'],
+  ['rag_invalid_citation', '模型给出的引用未通过校验，请重新提问。'],
+  ['rag_invalid_answer', '模型回答格式有误，请重新提问。'],
+  ['rag_concurrent_turn', '会话已有新消息，请重新打开会话再提问。'],
+  ['ai_timeout', '模型调用超时，请稍后重试。'],
+  ['ai_provider_rejected', '模型服务拒绝了请求，请检查后端配置。'],
+  ['ai_provider_response', '模型服务返回了无法识别的响应。'],
+  ['ai_provider_unavailable', '模型服务暂不可用，请稍后重试。'],
 ])
 
 export class ApiError extends Error {

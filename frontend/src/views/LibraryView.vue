@@ -77,7 +77,10 @@ function pickFile(event: Event) {
             <span v-for="item in paper.tags" :key="item.id" class="label-chip">{{ item.name }}</span>
           </p>
         </div>
-        <RouterLink v-if="paper.document" class="action-link" :to="{ name: 'reader', params: { paperId: paper.id } }">阅读 PDF</RouterLink>
+        <div v-if="paper.document" class="actions">
+          <RouterLink class="action-link" :to="{ name: 'reader', params: { paperId: paper.id } }">阅读 PDF</RouterLink>
+          <RouterLink class="action-link" :to="{ name: 'analysis', params: { paperId: paper.id } }">AI 分析</RouterLink>
+        </div>
       </article>
     </section>
     <nav v-if="total" class="pagination" aria-label="文献分页">

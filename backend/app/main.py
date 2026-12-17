@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
+from app.api.analyses import router as analyses_router
 from app.api.classification import classification_router
 from app.api.health import router as health_router
 from app.api.papers import router as papers_router
@@ -28,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    application = FastAPI(title="PaperMind", version="0.3.0", lifespan=lifespan)
+    application = FastAPI(title="PaperMind", version="0.4.0", lifespan=lifespan)
     application.state.settings = config
     application.add_middleware(PDFBodyLimit, max_pdf_bytes=config.pdf_max_bytes)
     application.add_middleware(
@@ -41,6 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router, prefix="/api/v1")
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(papers_router, prefix="/api/v1")
+    application.include_router(analyses_router, prefix="/api/v1")
     application.include_router(classification_router("folders", Folder), prefix="/api/v1")
     application.include_router(classification_router("tags", Tag), prefix="/api/v1")
     return application

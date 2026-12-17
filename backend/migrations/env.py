@@ -1,5 +1,6 @@
 from alembic import context
 
+from app.analysis import models as analysis_models  # noqa: F401 - register analysis table
 from app.core.config import Settings
 from app.db import models
 from app.db.session import create_sqlite_engine, sqlite_url

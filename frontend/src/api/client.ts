@@ -18,6 +18,9 @@ const messages = new Map([
   ['library_duplicate', '文献 DOI 或分类名称重复。'],
   ['library_conflict', '文献库已变化，请刷新后重试。'],
   ['invalid_page', '页码超出 PDF 范围。'],
+  ['ai_no_text', '这份 PDF 没有可用于分析的提取文本。'],
+  ['ai_not_configured', '请配置后端 LLM 供应商，或启用 Mock 模式。'],
+  ['ai_already_running', '这篇论文已有分析任务正在运行。'],
 ])
 
 export class ApiError extends Error {

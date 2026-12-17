@@ -11,11 +11,11 @@ class AIProviderError(Exception):
     """Provider failure that callers can translate to a safe API response."""
 
 
-class LLMAdapter(Protocol):
+class LLMProvider(Protocol):
     async def complete(self, messages: Sequence[ChatMessage]) -> str: ...
 
 
-class EmbeddingAdapter(Protocol):
+class EmbeddingProvider(Protocol):
     async def embed(self, texts: Sequence[str]) -> list[list[float]]:
         """Return one vector per input in input order."""
         ...

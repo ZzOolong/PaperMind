@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, HttpUrl, SecretStr, field_validator
@@ -26,11 +27,20 @@ class Settings(BaseSettings):
     pdf_max_pages: int = Field(default=500, ge=1, le=2000)
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     llm_base_url: HttpUrl | None = None
+    llm_provider: Literal["mock", "openai-compatible"] = "mock"
     llm_model: str | None = None
     llm_api_key: SecretStr | None = None
     embedding_base_url: HttpUrl | None = None
+    embedding_provider: Literal["mock", "openai-compatible"] = "mock"
     embedding_model: str | None = None
     embedding_api_key: SecretStr | None = None
+    ai_timeout_seconds: float = Field(default=30, ge=1, le=120)
+    ai_retries: int = Field(default=1, ge=0, le=2)
+    ai_proxy_url: HttpUrl | None = None
+
+    @property
+    def ai_proxy_endpoint(self) -> str | None:
+        return str(self.ai_proxy_url) if self.ai_proxy_url else None
 
     @field_validator("data_dir", mode="after")
     @classmethod

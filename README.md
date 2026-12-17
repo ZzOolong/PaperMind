@@ -41,6 +41,12 @@ Vite 从同源 `/api` 代理到后端。若后端端口变动，请在启动 Vit
 
 ## 配置与测试
 
+### AI 论文分析
+
+从第三阶段升级时，在 `backend` 执行 `alembic upgrade head`，数据库将升级到 `0003`。默认使用 `PAPERMIND_LLM_PROVIDER=mock`，可在文献库用已提取文本的 PDF 完成离线演示。
+
+使用外部模型时，在服务端 `.env` 设置 `PAPERMIND_LLM_PROVIDER=openai-compatible` 以及对应的 `PAPERMIND_LLM_BASE_URL`、`PAPERMIND_LLM_API_KEY`、`PAPERMIND_LLM_MODEL`，然后重启后端。Base URL 应包含供应商要求的路径前缀（例如 `/v1`）。外部模式会发送逐段论文文本，模型密钥仅保存在后端。Embedding 有独立的 `PAPERMIND_EMBEDDING_PROVIDER` 和对应的三项配置。AI HTTP 代理可用 `PAPERMIND_AI_PROXY_URL` 单独设置。
+
 登录和 Bearer 认证需要 JWT 签名密钥。将根目录 `.env.example` 复制为 `.env`，用 `python -c "import secrets; print(secrets.token_urlsafe(48))"` 生成随机值，再填入 `PAPERMIND_JWT_SECRET`。跨源访问可用 `PAPERMIND_CORS_ORIGINS` 配置；默认允许本地 Vite 地址。真实密钥只由后端读取，禁止提交。账户调用方法见 [API 接口文档](docs/api.md)。
 
 PDF 默认上限为 25 MiB、500 页，可通过 `PAPERMIND_PDF_MAX_BYTES` 与 `PAPERMIND_PDF_MAX_PAGES` 调整。部署有反向代理时，应同步配置请求体上限和上传超时。扫描件可以阅读，当前没有 OCR。

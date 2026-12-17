@@ -4,6 +4,20 @@
 
 开发地址为 `http://127.0.0.1:8000`。API 前缀为 `/api/v1`。交互式文档位于 `/docs`，接口规范位于 `/openapi.json`。
 
+## 论文结构化分析
+
+下列接口均以 `/api/v1/papers/{paper_id}/analyses` 为前缀，要求 Bearer 认证和对该论文的访问权限。
+
+| 方法 | 响应 |
+| --- | --- |
+| `POST` | 202，创建分析任务和独立的历史记录 |
+| `GET` | 200，按 ID 倒序返回最近 20 条，`before_id` 获取更早记录 |
+| `GET /{analysis_id}` | 200，返回任务状态和完整结果 |
+
+历史记录返回 `id`、`status`、`provider`、`model`、`created_at`、`finished_at` 和 `error_code`。详情额外返回 `result`，未完成或失败时为空。状态为 `running`、`ready` 或 `failed`。同一 PDF 同时发起第二次分析返回 409。PDF 无文本返回 422，外部模式缺少配置返回 503，越权访问返回 404。
+
+结果包含 `background`、`research_question`、`core_method`、`network_architecture`、`innovations`、`experimental_design`、`experimental_results`、`limitations`。每项为 `"未提及"` 或由 `{"page":2,"quote":"原文引文"}` 组成的数组。页码从 1 开始。
+
 ## 接口一览
 
 | 方法与路径 | 认证 | 成功响应 |

@@ -13,6 +13,10 @@ vi.mock('../api/auth', () => ({
   registerAccount: vi.fn(),
 }))
 
+// These tests exercise routing and session state, independently of view rendering.
+vi.mock('../views/LoginView.vue', () => ({ default: { render: () => null } }))
+vi.mock('../views/StatusView.vue', () => ({ default: { render: () => null } }))
+
 const account = { id: 7, email: 'reader@example.com' }
 const credentials = { email: account.email, password: 'only-a-test-password' }
 

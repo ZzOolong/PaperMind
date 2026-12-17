@@ -13,7 +13,7 @@ const paperId = computed(() => {
   return Number.isSafeInteger(id) && id > 0 ? id : null
 })
 const { paper, pdf, canvas, page, pageInput, zoom, loading, rendering, error, renderError, progress,
-  goTo, changeZoom } = usePdfReader(paperId)
+  goTo, changeZoom } = usePdfReader(paperId, computed(() => Number(route.query.page)))
 </script>
 
 <template>

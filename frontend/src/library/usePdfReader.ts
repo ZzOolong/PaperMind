@@ -12,7 +12,7 @@ GlobalWorkerOptions.workerSrc = workerUrl
 const assets = `${import.meta.env.BASE_URL}pdfjs/`
 const queuedProgress = new Map<number, Promise<void>>()
 
-export function usePdfReader(paperId: Readonly<Ref<number | null>>) {
+export function usePdfReader(paperId: Readonly<Ref<number | null>>, requestedPage: Readonly<Ref<number>>) {
   const paper = ref<Paper | null>(null)
   const pdf = shallowRef<PDFDocumentProxy>()
   const canvas = ref<HTMLCanvasElement | null>(null)
@@ -28,7 +28,7 @@ export function usePdfReader(paperId: Readonly<Ref<number | null>>) {
   let renderVersion = 0
   let progressVersion = 0
 
-  watch(paperId, async (id, _oldId, onCleanup) => {
+  watch([paperId, requestedPage], async ([id, target], _old, onCleanup) => {
     const controller = new AbortController()
     let loadingTask: PDFDocumentLoadingTask | undefined
     onCleanup(() => {
@@ -65,7 +65,8 @@ export function usePdfReader(paperId: Readonly<Ref<number | null>>) {
       })
       const loaded = await loadingTask.promise
       if (controller.signal.aborted) return
-      page.value = Math.min(record.document.last_page, loaded.numPages)
+      page.value = Number.isSafeInteger(target) && target >= 1 && target <= loaded.numPages
+        ? target : Math.min(record.document.last_page, loaded.numPages)
       pageInput.value = String(page.value)
       pdf.value = loaded
     } catch (reason) {

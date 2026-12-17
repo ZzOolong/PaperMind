@@ -24,7 +24,7 @@ export function createAppRouter(pinia: Pinia, history: RouterHistory = createWeb
             meta: { title: '文献详情' } },
           { path: 'reader/:paperId?', name: 'reader', component: () => import('../views/ReaderView.vue'),
             meta: { title: '阅读器' } },
-          { path: 'analysis', name: 'analysis', component: () => import('../views/AnalysisView.vue'),
+          { path: 'analysis/:paperId?', name: 'analysis', component: () => import('../views/AnalysisView.vue'),
             meta: { title: '分析' } },
           { path: 'assistant', name: 'assistant', component: () => import('../views/AssistantView.vue'),
             meta: { title: '研究助手' } },

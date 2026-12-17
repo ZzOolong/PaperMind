@@ -14,6 +14,7 @@ SQLite 由 `PAPERMIND_DATA_DIR` 配置。Alembic 修订 `0001` 建立账户和�
 | `folders`、`tags` | id、user_id、name | 分类名称在各自表内按账户唯一 |
 | `paper_folders` | user_id、paper_id、folder_id | 每篇文献至多归属一个文件夹，复合外键要求归属一致 |
 | `paper_tags` | user_id、paper_id、tag_id | 多对多关联，复合外键要求归属一致 |
+| `document_analyses` | id、user_id、document_id、status、provider、model、result、error_code、created_at、finished_at | `0003` 新增，按用户及文件关联，支持历史查询。部分唯一索引限制每份文件同时只有一个分析任务。 |
 
 应用使用 JWT 主体对应的数据库账户计算用户范围。私有记录查询必须同时限制资源标识与 `user_id`。复合外键保证子记录和父记录归属一致。SQLite 连接开启外键约束，删除父记录时级联删除关联行。请求结束关闭 Session，未提交的事务由 Session 回滚，写入用例显式提交。
 

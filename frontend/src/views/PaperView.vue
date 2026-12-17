@@ -129,6 +129,7 @@ async function remove() {
       <div class="actions">
         <ElButton type="primary" native-type="submit" :disabled="!form.title.trim()" :loading="working">保存题录</ElButton>
         <RouterLink v-if="paper?.document" class="action-link" :to="{ name: 'reader', params: { paperId: paper.id } }">阅读 PDF</RouterLink>
+        <RouterLink v-if="paper?.document" class="action-link" :to="{ name: 'analysis', params: { paperId: paper.id } }">AI 分析</RouterLink>
         <ElButton v-if="paper && !confirmDelete" type="danger" plain :disabled="working" @click="confirmDelete = true">删除文献</ElButton>
       </div>
       <div v-if="confirmDelete" class="delete-confirm" role="alert">

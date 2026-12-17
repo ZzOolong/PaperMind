@@ -18,6 +18,25 @@
 
 结果包含 `background`、`research_question`、`core_method`、`network_architecture`、`innovations`、`experimental_design`、`experimental_results`、`limitations`。每项为 `"未提及"` 或由 `{"page":2,"quote":"原文引文"}` 组成的数组。页码从 1 开始。
 
+## 多论文对比、阅读笔记与导出
+
+以下路径均位于 `/api/v1`，要求 Bearer 认证。
+
+| 方法与路径 | 用途 |
+| --- | --- |
+| `POST /comparisons/check` | 传入 2 至 5 个 `paper_ids`，返回缺少已完成分析的论文 ID |
+| `POST /comparisons` | 201，保存八维事实矩阵、原文页码和归纳 |
+| `GET /comparisons` | 查看历史，可用 `before_id` 分页 |
+| `GET /comparisons/{id}` | 查看已保存的对比 |
+| `GET /comparisons/{id}/export` | 下载对比 Markdown |
+| `GET /notes` | 按 `paper_id`、`favorite`、`tag_id` 筛选，可用 `before_id` 分页 |
+| `POST /notes` | 201，创建笔记，接收 `paper_id`、`title`、`content`、可选 `page_number`、`favorite`、`tag_ids` |
+| `GET /notes/{id}`、`PUT /notes/{id}`、`DELETE /notes/{id}` | 读取、修改或删除自己的笔记 |
+| `GET /notes/export` | 下载 Markdown，使用与笔记列表相同的筛选条件 |
+| `POST /exports/bibtex` | 传入 1 至 50 个 `paper_ids` 下载 BibTeX |
+
+对比使用所选论文最新一次已完成分析。缺少分析返回 409，模型引用的事实编号或维度非法返回 502。笔记编辑保留既有论文归属，页码可空且必须位于 PDF 范围内。访问其他账户的资源返回 404。
+
 ## 论文问答
 
 以下路径均位于 `/api/v1`，要求 Bearer 认证。

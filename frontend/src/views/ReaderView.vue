@@ -21,6 +21,7 @@ const { paper, pdf, canvas, page, pageInput, zoom, loading, rendering, error, re
     <div class="actions">
       <RouterLink :to="{ name: 'library' }">返回文献库</RouterLink>
       <RouterLink v-if="paper" :to="{ name: 'paper', params: { paperId: paper.id } }">查看题录</RouterLink>
+      <RouterLink v-if="paper && pdf" :to="{ name: 'notes', query: { paperId: paper.id, page } }">本页笔记</RouterLink>
     </div>
     <header class="page-intro">
       <h1>{{ paper?.title ?? '阅读器' }}</h1>

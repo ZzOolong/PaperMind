@@ -6,6 +6,7 @@ from app.db import models
 from app.db.session import create_sqlite_engine, sqlite_url
 from app.library import models as library_models  # noqa: F401 - register library tables
 from app.rag import models as rag_models  # noqa: F401 - register chat tables
+from app.research import models as research_models  # noqa: F401 - register research tables
 
 
 def run_migrations() -> None:

@@ -10,6 +10,7 @@ from app.api.classification import classification_router
 from app.api.health import router as health_router
 from app.api.papers import router as papers_router
 from app.api.rag import router as rag_router
+from app.api.research import router as research_router
 from app.auth.router import router as auth_router
 from app.core.config import Settings, get_settings
 from app.core.errors import install_error_handlers
@@ -30,7 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             engine.dispose()
 
-    application = FastAPI(title="PaperMind", version="0.5.0", lifespan=lifespan)
+    application = FastAPI(title="PaperMind", version="0.6.0", lifespan=lifespan)
     application.state.settings = config
     application.add_middleware(PDFBodyLimit, max_pdf_bytes=config.pdf_max_bytes)
     application.add_middleware(
@@ -45,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(papers_router, prefix="/api/v1")
     application.include_router(analyses_router, prefix="/api/v1")
     application.include_router(rag_router, prefix="/api/v1")
+    application.include_router(research_router, prefix="/api/v1")
     application.include_router(classification_router("folders", Folder), prefix="/api/v1")
     application.include_router(classification_router("tags", Tag), prefix="/api/v1")
     return application

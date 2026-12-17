@@ -30,6 +30,8 @@ export function createAppRouter(pinia: Pinia, history: RouterHistory = createWeb
             meta: { title: '研究助手' } },
           { path: 'compare', name: 'compare', component: () => import('../views/CompareView.vue'),
             meta: { title: '文献对比' } },
+          { path: 'notes', name: 'notes', component: () => import('../views/NotesView.vue'),
+            meta: { title: '阅读笔记' } },
           { path: 'settings', name: 'settings', component: () => import('../views/SettingsView.vue'),
             meta: { title: '设置' } },
         ],
